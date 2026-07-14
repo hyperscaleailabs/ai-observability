@@ -1,0 +1,39 @@
+services:
+
+  # Flask API over the research instrumentation layer (src/)
+  instrumentation-api:
+    build: ./src
+    image: ai-observability:latest
+    ports:
+      - "8080:5000"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY in .env or the shell}
+      LOGS_ROOT_DIR: /app/logs
+    volumes:
+      - instrumentation-logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # FastAPI observability microservice (microservice/)
+  microservice:
+    build: ./microservice
+    image: ai-observability-svc:latest
+    ports:
+      - "8000:8000"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY in .env or the shell}
+      LOGS_ROOT_DIR: /app/logs
+    volumes:
+      - microservice-logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  instrumentation-logs:
+  microservice-logs:
