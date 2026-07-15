@@ -9,10 +9,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy source
 COPY . .
 
-# Non-root user for container security
-RUN useradd --no-create-home --shell /bin/false appuser \
+# Log directory + non-root user for container security
+RUN mkdir -p logs \
+    && useradd --no-create-home --shell /bin/false appuser \
     && chown -R appuser:appuser /app
 USER appuser
+
+ENV LOGS_ROOT_DIR=/app/logs
 
 EXPOSE 8000
 

@@ -1,0 +1,10 @@
+.env.local
+.env
+logs/
+tests/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+coverage.xml
+.coverage
